@@ -1,0 +1,1065 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  CLOSED
+}
+
+enum VerificationKind {
+  EMAIL
+  PHONE
+  IDENTITY
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  EXPIRED
+}
+
+enum CommunityStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum CommunityVisibility {
+  PUBLIC
+  PRIVATE
+  INVITE_ONLY
+}
+
+enum CommunityDirectoryVisibility {
+  ADMINS_ONLY
+  MEMBERS_ONLY
+  PUBLIC
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  LEFT
+  REMOVED
+  SUSPENDED
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  REVOKED
+}
+
+enum OpportunityType {
+  EMPLOYMENT
+  INTERNSHIP
+  TRAINING
+  BUSINESS
+  VOLUNTEERING
+  SCHOLARSHIP
+  REFERRAL
+}
+
+enum OpportunityApprovalStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OpportunityWorkArrangement {
+  REMOTE
+  HYBRID
+  ON_SITE
+}
+
+enum OpportunityExperienceLevel {
+  ANY
+  ENTRY
+  MID
+  SENIOR
+  EXECUTIVE
+}
+
+enum OpportunityApplicationMethod {
+  INTERNAL
+  EXTERNAL
+}
+
+enum OpportunityContactVisibility {
+  PRIVATE
+  APPLICANTS_ONLY
+  PUBLIC
+}
+
+enum OrganizationVerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OpportunityStatus {
+  DRAFT
+  OPEN
+  PAUSED
+  CLOSED
+  ARCHIVED
+}
+
+enum OpportunityApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ReferralStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+}
+
+enum SupportVisibility {
+  PRIVATE
+  COMMUNITY
+  PUBLIC_SUMMARY
+}
+
+enum SupportStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  OPEN
+  IN_PROGRESS
+  FULFILLED
+  CLOSED
+  DECLINED
+}
+
+enum SupportOfferStatus {
+  OFFERED
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  COMPLETED
+}
+
+enum ReviewDecision {
+  PENDING
+  APPROVED
+  DECLINED
+  NEEDS_INFORMATION
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+  ARCHIVED
+}
+
+enum ResourceExchangeStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum IntroductionStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  EXPIRED
+}
+
+enum ConsentDecisionType {
+  ACCEPTED
+  DECLINED
+  REVOKED
+}
+
+enum ConversationStatus {
+  OPEN
+  CLOSED
+}
+
+enum ConversationCloseReason {
+  COMPLETED
+  USER_REQUEST
+  MODERATION
+  PRIVACY
+  OTHER
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum PledgeStatus {
+  PLEDGED
+  CANCELLED
+  FULFILLED
+  EXPIRED
+}
+
+enum ContributionStatus {
+  RECORDED
+  PENDING_RECONCILIATION
+  RECONCILED
+  REVERSED
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  ACTIONED
+  DISMISSED
+}
+
+enum ModerationActionType {
+  WARNING
+  CONTENT_REMOVED
+  MEMBERSHIP_SUSPENDED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_CLOSED
+  OTHER
+}
+
+enum NotificationKind {
+  MEMBERSHIP
+  OPPORTUNITY
+  SUPPORT
+  MESSAGE
+  CAMPAIGN
+  SAFETY
+  SYSTEM
+}
+
+model User {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  email                   String?                   @unique @db.VarChar(320)
+  phone                   String?                   @unique @db.VarChar(32)
+  status                  AccountStatus             @default(PENDING)
+  createdAt               DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                  @updatedAt @db.Timestamptz(3)
+  deletedAt               DateTime?                 @db.Timestamptz(3)
+  credential              PasswordCredential?
+  profile                 MemberProfile?
+  verifications           VerificationRecord[]
+  sessions                AuthenticationSession[]
+  resets                  PasswordResetToken[]
+  communityMemberships    CommunityMembership[]
+  membershipApplications  MembershipApplication[]
+  communityAnnouncements  CommunityAnnouncement[]
+  invitationsSent         CommunityInvitation[]     @relation("InvitationSender")
+  opportunitiesPosted     Opportunity[]             @relation("OpportunityPublisher")
+  opportunitiesApproved   Opportunity[]             @relation("OpportunityApprover")
+  opportunityApplications OpportunityApplication[]
+  savedOpportunities      SavedOpportunity[]
+  referralsSent           OpportunityReferral[]     @relation("ReferralSender")
+  supportRequests         SupportRequest[]          @relation("SupportRequester")
+  supportOffers           SupportOffer[]
+  supportReviews          SupportRequestReview[]    @relation("SupportReviewer")
+  services                ServiceListing[]
+  resources               ResourceListing[]
+  exchangesRequested      ResourceExchange[]        @relation("ExchangeRequester")
+  exchangesOffered        ResourceExchange[]        @relation("ExchangeProvider")
+  introductionsSent       IntroductionRequest[]     @relation("IntroductionSender")
+  introductionsReceived   IntroductionRequest[]     @relation("IntroductionRecipient")
+  consentDecisions        ConsentDecision[]
+  conversationMemberships ConversationParticipant[]
+  messages                Message[]
+  campaignsOwned          Campaign[]                @relation("CampaignOwner")
+  campaignPledges         Pledge[]
+  contributions           Contribution[]
+  reportsFiled            MemberReport[]            @relation("ReportReporter")
+  reportsAgainst          MemberReport[]            @relation("ReportSubject")
+  moderationReviews       ModerationReview[]
+  moderationActions       ModerationAction[]        @relation("ActionSubject")
+  auditEvents             AuditLog[]                @relation("AuditActor")
+  notifications           Notification[]
+
+  @@index([status, createdAt])
+  @@index([deletedAt])
+}
+
+model PasswordCredential {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @unique @db.Uuid
+  passwordHash      String   @db.VarChar(255)
+  passwordUpdatedAt DateTime @default(now()) @db.Timestamptz(3)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuthenticationSession {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(255)
+  expiresAt DateTime  @db.Timestamptz(3)
+  revokedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  tokenHash  String    @unique @db.VarChar(255)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model VerificationRecord {
+  id           String             @id @default(uuid()) @db.Uuid
+  userId       String             @db.Uuid
+  kind         VerificationKind
+  status       VerificationStatus @default(PENDING)
+  targetHash   String?            @db.VarChar(255)
+  evidenceKey  String?            @db.VarChar(512)
+  reviewedById String?            @db.Uuid
+  requestedAt  DateTime           @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime?          @db.Timestamptz(3)
+  expiresAt    DateTime?          @db.Timestamptz(3)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind, status])
+}
+
+model MemberProfile {
+  id                       String        @id @default(uuid()) @db.Uuid
+  userId                   String        @unique @db.Uuid
+  displayName              String        @db.VarChar(120)
+  bio                      String?       @db.VarChar(1200)
+  location                 String?       @db.VarChar(160)
+  avatarKey                String?       @db.VarChar(512)
+  showInCommunityDirectory Boolean       @default(false)
+  createdAt                DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime      @updatedAt @db.Timestamptz(3)
+  user                     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills                   MemberSkill[]
+}
+
+model Skill {
+  id        String           @id @default(uuid()) @db.Uuid
+  name      String           @unique @db.VarChar(100)
+  members   MemberSkill[]
+  services  ServiceListing[]
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+}
+
+model MemberSkill {
+  profileId String        @db.Uuid
+  skillId   String        @db.Uuid
+  level     String?       @db.VarChar(40)
+  profile   MemberProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  skill     Skill         @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([profileId, skillId])
+  @@index([skillId])
+}
+
+model CommunityCategory {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @unique @db.VarChar(100)
+  communities Community[]
+}
+
+model Community {
+  id                  String                       @id @default(uuid()) @db.Uuid
+  categoryId          String                       @db.Uuid
+  name                String                       @db.VarChar(160)
+  slug                String                       @unique @db.VarChar(180)
+  description         String                       @db.VarChar(3000)
+  coverImageKey       String?                      @db.VarChar(512)
+  location            String?                      @db.VarChar(180)
+  visibility          CommunityVisibility          @default(PUBLIC)
+  directoryVisibility CommunityDirectoryVisibility @default(MEMBERS_ONLY)
+  requiresApproval    Boolean                      @default(true)
+  status              CommunityStatus              @default(DRAFT)
+  createdAt           DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime                     @updatedAt @db.Timestamptz(3)
+  deletedAt           DateTime?                    @db.Timestamptz(3)
+  category            CommunityCategory            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  memberships         CommunityMembership[]
+  announcements       CommunityAnnouncement[]
+  roles               CommunityRole[]
+  applications        MembershipApplication[]
+  invitations         CommunityInvitation[]
+  membershipHistory   MembershipHistory[]
+  opportunities       Opportunity[]
+  supportRequests     SupportRequest[]
+  services            ServiceListing[]
+  resources           ResourceListing[]
+  campaigns           Campaign[]
+
+  @@index([status, visibility, createdAt])
+  @@index([categoryId, status])
+}
+
+model CommunityAnnouncement {
+  id          String    @id @default(uuid()) @db.Uuid
+  communityId String    @db.Uuid
+  authorId    String    @db.Uuid
+  title       String    @db.VarChar(180)
+  body        String    @db.VarChar(4000)
+  archivedAt  DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Restrict)
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([communityId, archivedAt, createdAt])
+}
+
+model CommunityRole {
+  id          String                    @id @default(uuid()) @db.Uuid
+  communityId String                    @db.Uuid
+  name        String                    @db.VarChar(80)
+  isSystem    Boolean                   @default(false)
+  community   Community                 @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  memberships CommunityMembership[]
+  permissions CommunityRolePermission[]
+
+  @@unique([communityId, name])
+  @@index([communityId])
+}
+
+model CommunityPermission {
+  id          String                    @id @default(uuid()) @db.Uuid
+  key         String                    @unique @db.VarChar(100)
+  description String                    @db.VarChar(300)
+  roles       CommunityRolePermission[]
+}
+
+model CommunityRolePermission {
+  roleId       String              @db.Uuid
+  permissionId String              @db.Uuid
+  role         CommunityRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   CommunityPermission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+}
+
+model CommunityMembership {
+  id          String           @id @default(uuid()) @db.Uuid
+  communityId String           @db.Uuid
+  userId      String           @db.Uuid
+  roleId      String?          @db.Uuid
+  status      MembershipStatus @default(PENDING)
+  joinedAt    DateTime?        @db.Timestamptz(3)
+  endedAt     DateTime?        @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime         @updatedAt @db.Timestamptz(3)
+  community   Community        @relation(fields: [communityId], references: [id], onDelete: Restrict)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role        CommunityRole?   @relation(fields: [roleId], references: [id], onDelete: SetNull)
+
+  @@unique([communityId, userId])
+  @@index([userId, status])
+  @@index([communityId, status, createdAt])
+}
+
+model MembershipApplication {
+  id           String            @id @default(uuid()) @db.Uuid
+  communityId  String            @db.Uuid
+  applicantId  String            @db.Uuid
+  status       ApplicationStatus @default(PENDING)
+  answers      Json?
+  reviewedById String?           @db.Uuid
+  reviewedAt   DateTime?         @db.Timestamptz(3)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime          @updatedAt @db.Timestamptz(3)
+  community    Community         @relation(fields: [communityId], references: [id], onDelete: Restrict)
+  applicant    User              @relation(fields: [applicantId], references: [id], onDelete: Restrict)
+
+  @@index([communityId, status, createdAt])
+  @@index([applicantId, status])
+}
+
+model CommunityInvitation {
+  id            String           @id @default(uuid()) @db.Uuid
+  communityId   String           @db.Uuid
+  inviteeEmail  String?          @db.VarChar(320)
+  inviteeUserId String?          @db.Uuid
+  inviterId     String           @db.Uuid
+  tokenHash     String           @unique @db.VarChar(255)
+  status        InvitationStatus @default(PENDING)
+  expiresAt     DateTime         @db.Timestamptz(3)
+  acceptedAt    DateTime?        @db.Timestamptz(3)
+  createdAt     DateTime         @default(now()) @db.Timestamptz(3)
+  community     Community        @relation(fields: [communityId], references: [id], onDelete: Restrict)
+  inviter       User             @relation("InvitationSender", fields: [inviterId], references: [id], onDelete: Restrict)
+
+  @@index([communityId, status, expiresAt])
+  @@index([inviteeEmail, status])
+}
+
+model MembershipHistory {
+  id           String            @id @default(uuid()) @db.Uuid
+  communityId  String            @db.Uuid
+  userId       String            @db.Uuid
+  membershipId String?           @db.Uuid
+  actorId      String?           @db.Uuid
+  fromStatus   MembershipStatus?
+  toStatus     MembershipStatus
+  reason       String?           @db.VarChar(1000)
+  createdAt    DateTime          @default(now()) @db.Timestamptz(3)
+  community    Community         @relation(fields: [communityId], references: [id], onDelete: Restrict)
+
+  @@index([communityId, userId, createdAt])
+}
+
+model OpportunityCategory {
+  id            String          @id @default(uuid()) @db.Uuid
+  key           String          @unique @db.VarChar(80)
+  label         String          @unique @db.VarChar(120)
+  type          OpportunityType
+  opportunities Opportunity[]
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+}
+
+model Opportunity {
+  id                       String                         @id @default(uuid()) @db.Uuid
+  categoryId               String                         @db.Uuid
+  communityId              String?                        @db.Uuid
+  publisherId              String                         @db.Uuid
+  title                    String                         @db.VarChar(180)
+  description              String                         @db.VarChar(6000)
+  type                     OpportunityType
+  organisationName         String                         @db.VarChar(180)
+  workArrangement          OpportunityWorkArrangement     @default(ON_SITE)
+  qualifications           String?                        @db.VarChar(4000)
+  skills                   String?                        @db.VarChar(1200)
+  experienceLevel          OpportunityExperienceLevel     @default(ANY)
+  compensation             String?                        @db.VarChar(300)
+  applicationInstructions  String?                        @db.VarChar(3000)
+  applicationMethod        OpportunityApplicationMethod   @default(INTERNAL)
+  contactEmail             String?                        @db.VarChar(320)
+  contactVisibility        OpportunityContactVisibility   @default(APPLICANTS_ONLY)
+  status                   OpportunityStatus              @default(DRAFT)
+  approvalStatus           OpportunityApprovalStatus      @default(NOT_SUBMITTED)
+  organisationVerification OrganizationVerificationStatus @default(UNVERIFIED)
+  reviewedById             String?                        @db.Uuid
+  reviewedAt               DateTime?                      @db.Timestamptz(3)
+  moderationNote           String?                        @db.VarChar(1000)
+  location                 String?                        @db.VarChar(180)
+  applicationUrl           String?                        @db.VarChar(2048)
+  closesAt                 DateTime?                      @db.Timestamptz(3)
+  createdAt                DateTime                       @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime                       @updatedAt @db.Timestamptz(3)
+  deletedAt                DateTime?                      @db.Timestamptz(3)
+  category                 OpportunityCategory            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  community                Community?                     @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  publisher                User                           @relation("OpportunityPublisher", fields: [publisherId], references: [id], onDelete: Restrict)
+  reviewer                 User?                          @relation("OpportunityApprover", fields: [reviewedById], references: [id], onDelete: SetNull)
+  applications             OpportunityApplication[]
+  referrals                OpportunityReferral[]
+  savedBy                  SavedOpportunity[]
+
+  @@index([status, type, closesAt])
+  @@index([categoryId, status, closesAt])
+  @@index([workArrangement, status, closesAt])
+  @@index([experienceLevel, status, closesAt])
+  @@index([location, status])
+  @@index([communityId, status])
+  @@index([publisherId, createdAt])
+}
+
+model OpportunityApplication {
+  id            String                       @id @default(uuid()) @db.Uuid
+  opportunityId String                       @db.Uuid
+  applicantId   String                       @db.Uuid
+  status        OpportunityApplicationStatus @default(SUBMITTED)
+  message       String?                      @db.VarChar(3000)
+  decisionNote  String?                      @db.VarChar(2000)
+  submittedAt   DateTime                     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                     @updatedAt @db.Timestamptz(3)
+  opportunity   Opportunity                  @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  applicant     User                         @relation(fields: [applicantId], references: [id], onDelete: Restrict)
+
+  @@unique([opportunityId, applicantId])
+  @@index([applicantId, status, submittedAt])
+  @@index([opportunityId, status])
+}
+
+model SavedOpportunity {
+  userId        String      @db.Uuid
+  opportunityId String      @db.Uuid
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@id([userId, opportunityId])
+  @@index([userId, createdAt])
+}
+
+model OpportunityReferral {
+  id            String         @id @default(uuid()) @db.Uuid
+  opportunityId String         @db.Uuid
+  senderId      String         @db.Uuid
+  recipientId   String         @db.Uuid
+  status        ReferralStatus @default(PENDING)
+  note          String?        @db.VarChar(1500)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  opportunity   Opportunity    @relation(fields: [opportunityId], references: [id], onDelete: Restrict)
+  sender        User           @relation("ReferralSender", fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([recipientId, status])
+  @@index([opportunityId, createdAt])
+}
+
+model SupportCategory {
+  id       String           @id @default(uuid()) @db.Uuid
+  name     String           @unique @db.VarChar(100)
+  requests SupportRequest[]
+}
+
+model SupportRequest {
+  id                       String                  @id @default(uuid()) @db.Uuid
+  requesterId              String                  @db.Uuid
+  communityId              String?                 @db.Uuid
+  categoryId               String                  @db.Uuid
+  title                    String                  @db.VarChar(180)
+  summary                  String                  @db.VarChar(1600)
+  privateDetailsCiphertext Bytes?
+  encryptionKeyVersion     String?                 @db.VarChar(80)
+  visibility               SupportVisibility       @default(PRIVATE)
+  status                   SupportStatus           @default(SUBMITTED)
+  createdAt                DateTime                @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime                @updatedAt @db.Timestamptz(3)
+  deletedAt                DateTime?               @db.Timestamptz(3)
+  requester                User                    @relation("SupportRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  community                Community?              @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category                 SupportCategory         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  offers                   SupportOffer[]
+  reviews                  SupportRequestReview[]
+  history                  SupportRequestHistory[]
+
+  @@index([requesterId, status, createdAt])
+  @@index([communityId, status, createdAt])
+  @@index([categoryId, status])
+}
+
+model SupportOffer {
+  id          String             @id @default(uuid()) @db.Uuid
+  requestId   String             @db.Uuid
+  supporterId String             @db.Uuid
+  status      SupportOfferStatus @default(OFFERED)
+  message     String?            @db.VarChar(1600)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  request     SupportRequest     @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  supporter   User               @relation(fields: [supporterId], references: [id], onDelete: Restrict)
+
+  @@unique([requestId, supporterId])
+  @@index([supporterId, status])
+}
+
+model SupportRequestReview {
+  id         String         @id @default(uuid()) @db.Uuid
+  requestId  String         @db.Uuid
+  reviewerId String         @db.Uuid
+  decision   ReviewDecision @default(PENDING)
+  note       String?        @db.VarChar(2000)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  request    SupportRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  reviewer   User           @relation("SupportReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, createdAt])
+  @@index([reviewerId, createdAt])
+}
+
+model SupportRequestHistory {
+  id         String         @id @default(uuid()) @db.Uuid
+  requestId  String         @db.Uuid
+  actorId    String?        @db.Uuid
+  fromStatus SupportStatus?
+  toStatus   SupportStatus
+  note       String?        @db.VarChar(1000)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  request    SupportRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+
+  @@index([requestId, createdAt])
+}
+
+model ServiceCategory {
+  id       String           @id @default(uuid()) @db.Uuid
+  name     String           @unique @db.VarChar(100)
+  services ServiceListing[]
+}
+
+model ServiceListing {
+  id          String          @id @default(uuid()) @db.Uuid
+  ownerId     String          @db.Uuid
+  communityId String?         @db.Uuid
+  categoryId  String          @db.Uuid
+  skillId     String?         @db.Uuid
+  title       String          @db.VarChar(180)
+  description String          @db.VarChar(4000)
+  status      ListingStatus   @default(DRAFT)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  community   Community?      @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category    ServiceCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  skill       Skill?          @relation(fields: [skillId], references: [id], onDelete: SetNull)
+
+  @@index([status, categoryId, createdAt])
+  @@index([ownerId, status])
+}
+
+model ResourceCategory {
+  id        String            @id @default(uuid()) @db.Uuid
+  name      String            @unique @db.VarChar(100)
+  resources ResourceListing[]
+}
+
+model ResourceListing {
+  id          String             @id @default(uuid()) @db.Uuid
+  ownerId     String             @db.Uuid
+  communityId String?            @db.Uuid
+  categoryId  String             @db.Uuid
+  title       String             @db.VarChar(180)
+  description String             @db.VarChar(4000)
+  status      ListingStatus      @default(DRAFT)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  owner       User               @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  community   Community?         @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  category    ResourceCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  exchanges   ResourceExchange[]
+
+  @@index([status, categoryId, createdAt])
+  @@index([ownerId, status])
+}
+
+model ResourceExchange {
+  id          String                 @id @default(uuid()) @db.Uuid
+  resourceId  String                 @db.Uuid
+  requesterId String                 @db.Uuid
+  providerId  String                 @db.Uuid
+  status      ResourceExchangeStatus @default(REQUESTED)
+  message     String?                @db.VarChar(1600)
+  createdAt   DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime               @updatedAt @db.Timestamptz(3)
+  resource    ResourceListing        @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+  requester   User                   @relation("ExchangeRequester", fields: [requesterId], references: [id], onDelete: Restrict)
+  provider    User                   @relation("ExchangeProvider", fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@index([requesterId, status])
+  @@index([providerId, status])
+}
+
+model IntroductionRequest {
+  id          String             @id @default(uuid()) @db.Uuid
+  senderId    String             @db.Uuid
+  recipientId String             @db.Uuid
+  purpose     String             @db.VarChar(1000)
+  status      IntroductionStatus @default(PENDING)
+  expiresAt   DateTime?          @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  sender      User               @relation("IntroductionSender", fields: [senderId], references: [id], onDelete: Restrict)
+  recipient   User               @relation("IntroductionRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+  decisions   ConsentDecision[]
+
+  @@index([recipientId, status, createdAt])
+  @@index([senderId, status])
+}
+
+model ConsentDecision {
+  id           String              @id @default(uuid()) @db.Uuid
+  requestId    String              @db.Uuid
+  actorId      String              @db.Uuid
+  decision     ConsentDecisionType
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  request      IntroductionRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  actor        User                @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  conversation Conversation?
+
+  @@index([requestId, createdAt])
+}
+
+model Conversation {
+  id                String                    @id @default(uuid()) @db.Uuid
+  consentDecisionId String                    @unique @db.Uuid
+  status            ConversationStatus        @default(OPEN)
+  createdAt         DateTime                  @default(now()) @db.Timestamptz(3)
+  closedAt          DateTime?                 @db.Timestamptz(3)
+  consentDecision   ConsentDecision           @relation(fields: [consentDecisionId], references: [id], onDelete: Restrict)
+  participants      ConversationParticipant[]
+  messages          Message[]
+  closure           ConversationClosure?
+
+  @@index([status, createdAt])
+}
+
+model ConversationParticipant {
+  conversationId String       @db.Uuid
+  userId         String       @db.Uuid
+  joinedAt       DateTime     @default(now()) @db.Timestamptz(3)
+  leftAt         DateTime?    @db.Timestamptz(3)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  messages       Message[]
+
+  @@id([conversationId, userId])
+  @@index([userId, leftAt])
+}
+
+model Message {
+  id                                    String                   @id @default(uuid()) @db.Uuid
+  conversationId                        String                   @db.Uuid
+  senderId                              String                   @db.Uuid
+  body                                  String                   @db.VarChar(10000)
+  createdAt                             DateTime                 @default(now()) @db.Timestamptz(3)
+  editedAt                              DateTime?                @db.Timestamptz(3)
+  deletedAt                             DateTime?                @db.Timestamptz(3)
+  conversation                          Conversation             @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+  sender                                User                     @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  conversationParticipant               ConversationParticipant? @relation(fields: [conversationParticipantConversationId, conversationParticipantUserId], references: [conversationId, userId])
+  conversationParticipantConversationId String?                  @db.Uuid
+  conversationParticipantUserId         String?                  @db.Uuid
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model ConversationClosure {
+  id             String                  @id @default(uuid()) @db.Uuid
+  conversationId String                  @unique @db.Uuid
+  closedById     String?                 @db.Uuid
+  reason         ConversationCloseReason
+  note           String?                 @db.VarChar(1000)
+  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
+  conversation   Conversation            @relation(fields: [conversationId], references: [id], onDelete: Restrict)
+}
+
+model Campaign {
+  id            String             @id @default(uuid()) @db.Uuid
+  communityId   String?            @db.Uuid
+  ownerId       String             @db.Uuid
+  title         String             @db.VarChar(180)
+  purpose       String             @db.VarChar(4000)
+  currency      String             @default("UGX") @db.Char(3)
+  targetAmount  Decimal?           @db.Decimal(14, 2)
+  status        CampaignStatus     @default(DRAFT)
+  startsAt      DateTime?          @db.Timestamptz(3)
+  endsAt        DateTime?          @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
+  community     Community?         @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  owner         User               @relation("CampaignOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  approvals     CampaignApproval[]
+  pledges       Pledge[]
+  contributions Contribution[]
+  updates       CampaignUpdate[]
+
+  @@index([status, startsAt, endsAt])
+  @@index([communityId, status])
+}
+
+model CampaignApproval {
+  id         String         @id @default(uuid()) @db.Uuid
+  campaignId String         @db.Uuid
+  reviewerId String         @db.Uuid
+  decision   ReviewDecision
+  note       String?        @db.VarChar(2000)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  campaign   Campaign       @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, createdAt])
+}
+
+model Pledge {
+  id            String         @id @default(uuid()) @db.Uuid
+  campaignId    String         @db.Uuid
+  memberId      String?        @db.Uuid
+  amount        Decimal        @db.Decimal(14, 2)
+  currency      String         @default("UGX") @db.Char(3)
+  status        PledgeStatus   @default(PLEDGED)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @db.Timestamptz(3)
+  campaign      Campaign       @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  member        User?          @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  contributions Contribution[]
+
+  @@index([campaignId, status, createdAt])
+  @@index([memberId, status])
+}
+
+model Contribution {
+  id                String                       @id @default(uuid()) @db.Uuid
+  campaignId        String                       @db.Uuid
+  pledgeId          String?                      @db.Uuid
+  contributorId     String?                      @db.Uuid
+  amount            Decimal                      @db.Decimal(14, 2)
+  currency          String                       @default("UGX") @db.Char(3)
+  status            ContributionStatus           @default(PENDING_RECONCILIATION)
+  externalReference String?                      @db.VarChar(180)
+  receivedAt        DateTime?                    @db.Timestamptz(3)
+  createdAt         DateTime                     @default(now()) @db.Timestamptz(3)
+  campaign          Campaign                     @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  pledge            Pledge?                      @relation(fields: [pledgeId], references: [id], onDelete: SetNull)
+  contributor       User?                        @relation(fields: [contributorId], references: [id], onDelete: SetNull)
+  reconciliations   ContributionReconciliation[]
+
+  @@index([campaignId, status, receivedAt])
+  @@index([pledgeId])
+  @@index([externalReference])
+}
+
+model FinancialReconciliation {
+  id             String                       @id @default(uuid()) @db.Uuid
+  reference      String?                      @db.VarChar(180)
+  source         String                       @db.VarChar(100)
+  reconciledById String?                      @db.Uuid
+  notes          String?                      @db.VarChar(2000)
+  reconciledAt   DateTime                     @default(now()) @db.Timestamptz(3)
+  entries        ContributionReconciliation[]
+
+  @@index([reconciledAt])
+}
+
+model ContributionReconciliation {
+  contributionId   String                  @db.Uuid
+  reconciliationId String                  @db.Uuid
+  matchedAmount    Decimal                 @db.Decimal(14, 2)
+  contribution     Contribution            @relation(fields: [contributionId], references: [id], onDelete: Restrict)
+  reconciliation   FinancialReconciliation @relation(fields: [reconciliationId], references: [id], onDelete: Restrict)
+
+  @@id([contributionId, reconciliationId])
+}
+
+model CampaignUpdate {
+  id         String   @id @default(uuid()) @db.Uuid
+  campaignId String   @db.Uuid
+  body       String   @db.VarChar(4000)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+
+  @@index([campaignId, createdAt])
+}
+
+model MemberReport {
+  id         String             @id @default(uuid()) @db.Uuid
+  reporterId String             @db.Uuid
+  subjectId  String?            @db.Uuid
+  targetType String             @db.VarChar(80)
+  targetId   String             @db.Uuid
+  category   String             @db.VarChar(100)
+  details    String             @db.VarChar(3000)
+  status     ReportStatus       @default(OPEN)
+  createdAt  DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime           @updatedAt @db.Timestamptz(3)
+  reporter   User               @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  subject    User?              @relation("ReportSubject", fields: [subjectId], references: [id], onDelete: SetNull)
+  reviews    ModerationReview[]
+  actions    ModerationAction[]
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model ModerationReview {
+  id         String         @id @default(uuid()) @db.Uuid
+  reportId   String         @db.Uuid
+  reviewerId String         @db.Uuid
+  decision   ReviewDecision
+  notes      String?        @db.VarChar(3000)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  report     MemberReport   @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  reviewer   User           @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([reportId, createdAt])
+  @@index([reviewerId, createdAt])
+}
+
+model ModerationAction {
+  id         String               @id @default(uuid()) @db.Uuid
+  reportId   String?              @db.Uuid
+  subjectId  String?              @db.Uuid
+  action     ModerationActionType
+  targetType String               @db.VarChar(80)
+  targetId   String               @db.Uuid
+  reason     String               @db.VarChar(2000)
+  expiresAt  DateTime?            @db.Timestamptz(3)
+  createdAt  DateTime             @default(now()) @db.Timestamptz(3)
+  report     MemberReport?        @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  subject    User?                @relation("ActionSubject", fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([subjectId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(120)
+  targetType String   @db.VarChar(80)
+  targetId   String?  @db.Uuid
+  metadata   Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  kind       NotificationKind
+  title      String           @db.VarChar(180)
+  body       String           @db.VarChar(1500)
+  targetType String?          @db.VarChar(80)
+  targetId   String?          @db.Uuid
+  readAt     DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
