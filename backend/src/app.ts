@@ -10,6 +10,7 @@ import { healthRouter } from "./modules/health/health.routes.js";
 import { createCommunityRouter } from "./modules/communities/community.routes.js";
 import { createOpportunityRouter } from "./modules/opportunities/opportunity.routes.js";
 import { createSmtpAuthDeliveryProvider } from "./modules/auth/smtp-delivery.js";
+import { createPlatformAdminRouter } from "./modules/platform-admin/platform-admin.routes.js";
 
 export interface AppOptions {
   deliveryProvider?: AuthDeliveryProvider;
@@ -44,6 +45,7 @@ export function createApp(options: AppOptions = {}) {
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
   app.use("/api", healthRouter);
+  app.use("/api/platform-admin", createPlatformAdminRouter());
   const deliveryProvider = options.deliveryProvider ?? (env.EMAIL_SMTP_HOST && env.EMAIL_SMTP_USER && env.EMAIL_SMTP_PASSWORD && env.EMAIL_FROM_ADDRESS
     ? createSmtpAuthDeliveryProvider({
         host: env.EMAIL_SMTP_HOST,

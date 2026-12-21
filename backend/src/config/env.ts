@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { isSmtpConfigured, missingSmtpFields, optionalSmtpString } from "./smtp-env.js";
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -21,21 +22,29 @@ const environmentSchema = z.object({
     .default("")
     .transform((value) => value.split(",").map((id) => id.trim()).filter(Boolean))
     .pipe(z.array(z.uuid())),
-  EMAIL_SMTP_HOST: z.string().trim().min(1).optional(),
+  EMAIL_SMTP_HOST: optionalSmtpString,
   EMAIL_SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(587),
   EMAIL_SMTP_SECURE: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
-  EMAIL_SMTP_USER: z.string().trim().min(1).optional(),
-  EMAIL_SMTP_PASSWORD: z.string().min(1).optional(),
-  EMAIL_FROM_ADDRESS: z.email().optional(),
+  EMAIL_SMTP_USER: optionalSmtpString,
+  EMAIL_SMTP_PASSWORD: optionalSmtpString,
+  EMAIL_FROM_ADDRESS: z.preprocess(
+    (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.email().optional(),
+  ),
   EMAIL_FROM_NAME: z.string().trim().min(1).default("CommunityLink"),
   PUBLIC_APP_URL: z.url().default("http://localhost:5173"),
 }).superRefine((value, context) => {
   const smtpFields = [value.EMAIL_SMTP_HOST, value.EMAIL_SMTP_USER, value.EMAIL_SMTP_PASSWORD, value.EMAIL_FROM_ADDRESS];
-  const configured = smtpFields.some((field) => field !== undefined);
+  const configured = isSmtpConfigured(smtpFields);
   if (configured) {
-    const keys = ["EMAIL_SMTP_HOST", "EMAIL_SMTP_USER", "EMAIL_SMTP_PASSWORD", "EMAIL_FROM_ADDRESS"] as const;
-    for (const key of keys) {
-      if (!value[key]) context.addIssue({ code: "custom", path: [key], message: "is required when SMTP email is configured" });
+    const fields = {
+      EMAIL_SMTP_HOST: value.EMAIL_SMTP_HOST,
+      EMAIL_SMTP_USER: value.EMAIL_SMTP_USER,
+      EMAIL_SMTP_PASSWORD: value.EMAIL_SMTP_PASSWORD,
+      EMAIL_FROM_ADDRESS: value.EMAIL_FROM_ADDRESS,
+    };
+    for (const key of missingSmtpFields(fields)) {
+      context.addIssue({ code: "custom", path: [key], message: "is required when SMTP email is configured" });
     }
   }
 });
