@@ -15,7 +15,8 @@
         "migrate:deploy": "prisma migrate deploy",
         "seed:test": "tsx prisma/seed.ts",
         "seed:test:remove": "tsx prisma/seed.ts --remove",
-        "admin:bootstrap": "tsx prisma/bootstrap-super-admin.ts"
+        "admin:bootstrap": "tsx prisma/bootstrap-super-admin.ts",
+        "email:check": "tsx prisma/check-email.ts"
     },
     "keywords": [],
     "author": "",

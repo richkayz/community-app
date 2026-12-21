@@ -46,17 +46,7 @@ function actionEmail(input: {
 }
 
 export function createSmtpAuthDeliveryProvider(config: SmtpDeliveryConfig, transport?: MailTransport): AuthDeliveryProvider {
-  const mailer = transport ?? nodemailer.createTransport({
-    host: config.host,
-    port: config.port,
-    secure: config.secure,
-    requireTLS: !config.secure,
-    auth: { user: config.username, pass: config.password },
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 20_000,
-    tls: { minVersion: "TLSv1.2" },
-  });
+  const mailer = transport ?? createSmtpTransport(config);
   const from = { name: config.fromName, address: config.fromAddress };
 
   async function send(recipient: string, content: Pick<SendMailOptions, "subject" | "text" | "html">): Promise<DeliveryStatus> {
@@ -90,4 +80,27 @@ export function createSmtpAuthDeliveryProvider(config: SmtpDeliveryConfig, trans
     async sendPhoneVerification() { return "not_configured"; },
     async sendPasswordResetPhone() { return "not_configured"; },
   };
+}
+
+function createSmtpTransport(config: Pick<SmtpDeliveryConfig, "host" | "port" | "secure" | "username" | "password">) {
+  return nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    requireTLS: !config.secure,
+    auth: { user: config.username, pass: config.password },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    tls: { minVersion: "TLSv1.2" },
+  });
+}
+
+export async function verifySmtpAuthDeliveryConfig(config: Pick<SmtpDeliveryConfig, "host" | "port" | "secure" | "username" | "password">): Promise<void> {
+  const mailer = createSmtpTransport(config);
+  try {
+    await mailer.verify();
+  } finally {
+    mailer.close();
+  }
 }

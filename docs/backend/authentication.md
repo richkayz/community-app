@@ -40,6 +40,8 @@ Email verification and password-reset delivery use the SMTP provider when all of
 
 Set `EMAIL_SMTP_PORT=465` and `EMAIL_SMTP_SECURE=true` for implicit TLS, or `EMAIL_SMTP_PORT=587` and `EMAIL_SMTP_SECURE=false` for STARTTLS, according to the mailbox provider's instructions. Set `PUBLIC_APP_URL` to the frontend base URL used in verification and reset links. Restart the backend after changing environment values. A successful registration response with `delivery: "sent"` means the SMTP server accepted the message; inbox delivery still depends on the mailbox provider and recipient filtering.
 
+After adding the real SMTP settings to the ignored local `backend/.env`, run `npm run email:check` from the `backend` directory. This verifies the SMTP connection and authentication without sending an email or printing credential values. Then sign in to the pending account and request a fresh email verification from Account Profile; registration will also send a verification message for new accounts.
+
 ## Environment setup
 
 Copy `backend/.env.example` to an ignored local `backend/.env`, retain the database URL already configured locally, and set `AUTH_ACCESS_TOKEN_SECRET` to at least 32 random characters (prefer 32 random bytes encoded as base64url). Set `CORS_ORIGINS` to the exact frontend origin. Use HTTPS in production. No real credentials belong in `.env.example` or source control.
