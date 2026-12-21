@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
-import { isSmtpConfigured, missingSmtpFields, optionalSmtpString } from "./smtp-env.js";
+import { isSmtpConfigured, missingSmtpFields, optionalSmtpEmail, optionalSmtpString } from "./smtp-env.js";
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -27,10 +27,7 @@ const environmentSchema = z.object({
   EMAIL_SMTP_SECURE: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   EMAIL_SMTP_USER: optionalSmtpString,
   EMAIL_SMTP_PASSWORD: optionalSmtpString,
-  EMAIL_FROM_ADDRESS: z.preprocess(
-    (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
-    z.email().optional(),
-  ),
+  EMAIL_FROM_ADDRESS: optionalSmtpEmail,
   EMAIL_FROM_NAME: z.string().trim().min(1).default("CommunityLink"),
   PUBLIC_APP_URL: z.url().default("http://localhost:5173"),
 }).superRefine((value, context) => {

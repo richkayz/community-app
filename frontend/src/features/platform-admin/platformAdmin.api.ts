@@ -32,4 +32,10 @@ export const platformAdminApi = {
   reports: () => apiRequest<{ id: string; targetType: string; category: string; details: string; createdAt: string }[]>(`${root}/reports`),
   reviewReport: (id: string, decision: 'ACTIONED' | 'DISMISSED') => apiRequest(`${root}/reports/${id}`, { method: 'PATCH', body: JSON.stringify({ decision, notes: `Platform administration: ${decision.toLowerCase()}` }) }),
   audit: () => apiRequest<{ id: string; action: string; targetType: string; createdAt: string; actor: { profile: { displayName: string } | null; email: string | null } | null }[]>(`${root}/audit`),
+  verifications: () => apiRequest<{ id: string; kind: string; requestedAt: string; user: { profile: { displayName: string } | null; email: string | null } }[]>(`${root}/verifications`),
+  reviewVerification: (id: string, decision: 'VERIFIED' | 'REJECTED') => apiRequest(`${root}/verifications/${id}`, { method: 'PATCH', body: JSON.stringify({ decision }) }),
+  configuration: () => apiRequest<{ communityCategories: { id: string; name: string; _count: { communities: number } }[]; opportunityCategories: { id: string; label: string; type: string; _count: { opportunities: number } }[]; settings: { key: string; value: unknown }[]; integrations: { smtpConfigured: boolean; database: string } }>(`${root}/configuration`),
+  createCommunityCategory: (name: string) => apiRequest(`${root}/configuration/community-categories`, { method: 'POST', body: JSON.stringify({ name }) }),
+  createOpportunityCategory: (key: string, label: string, type: string) => apiRequest(`${root}/configuration/opportunity-categories`, { method: 'POST', body: JSON.stringify({ key, label, type }) }),
+  updateSetting: (key: string, value: unknown) => apiRequest(`/api/platform-admin/configuration/settings/${key}`, { method: 'PUT', body: JSON.stringify({ value }) }),
 }

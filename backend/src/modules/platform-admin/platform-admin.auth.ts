@@ -7,7 +7,7 @@ export const requirePlatformAdmin: RequestHandler = async (_request, response, n
     response.status(401).json({ error: { code: "AUTHENTICATION_REQUIRED", message: "Sign in to continue." } });
     return;
   }
-  const assignment = await prisma.platformRoleAssignment.findFirst({ where: { userId }, select: { role: true } });
+  const assignment = await prisma.platformRoleAssignment.findFirst({ where: { userId, user: { status: "ACTIVE", deletedAt: null } }, select: { role: true } });
   if (!assignment) {
     response.status(403).json({ error: { code: "PLATFORM_ADMIN_REQUIRED", message: "Platform administration access is required." } });
     return;

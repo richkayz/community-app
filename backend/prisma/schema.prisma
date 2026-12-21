@@ -330,10 +330,17 @@ model PlatformRoleAssignment {
   role      PlatformRole
   grantedBy String?      @db.Uuid
   createdAt DateTime     @default(now()) @db.Timestamptz(3)
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@unique([userId, role])
   @@index([role, createdAt])
+}
+
+model PlatformSetting {
+  key       String   @id @db.VarChar(120)
+  value     Json
+  updatedBy String?  @db.Uuid
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
 
 model PasswordCredential {

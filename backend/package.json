@@ -9,9 +9,10 @@
         "start": "node dist/src/server.js",
         "lint": "eslint .",
         "typecheck": "tsc --noEmit -p tsconfig.json",
-        "test": "tsx --test src/config/smtp-env.test.ts src/modules/auth/auth.integration.test.ts src/modules/auth/smtp-delivery.test.ts src/modules/communities/community.integration.test.ts src/modules/opportunities/opportunity.integration.test.ts",
+        "test": "tsx --test src/config/smtp-env.test.ts src/modules/platform-admin/platform-admin.integration.test.ts src/modules/auth/auth.integration.test.ts src/modules/auth/smtp-delivery.test.ts src/modules/communities/community.integration.test.ts src/modules/opportunities/opportunity.integration.test.ts",
         "prisma:generate": "prisma generate",
         "migrate:status": "prisma migrate status",
+        "migrate:deploy": "prisma migrate deploy",
         "seed:test": "tsx prisma/seed.ts",
         "seed:test:remove": "tsx prisma/seed.ts --remove",
         "admin:bootstrap": "tsx prisma/bootstrap-super-admin.ts"

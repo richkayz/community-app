@@ -11,6 +11,7 @@ import { createCommunityRouter } from "./modules/communities/community.routes.js
 import { createOpportunityRouter } from "./modules/opportunities/opportunity.routes.js";
 import { createSmtpAuthDeliveryProvider } from "./modules/auth/smtp-delivery.js";
 import { createPlatformAdminRouter } from "./modules/platform-admin/platform-admin.routes.js";
+import { requireFeature } from "./modules/platform-admin/feature-gate.js";
 
 export interface AppOptions {
   deliveryProvider?: AuthDeliveryProvider;
@@ -59,8 +60,8 @@ export function createApp(options: AppOptions = {}) {
       })
     : undefined);
   app.use("/api/auth", createAuthRouter({ ...options, ...(deliveryProvider ? { deliveryProvider } : {}) }));
-  app.use("/api/communities", createCommunityRouter());
-  app.use("/api/opportunities", createOpportunityRouter(options.opportunityModeratorIds ?? env.OPPORTUNITY_MODERATOR_IDS, { ...(options.opportunityRateLimit !== undefined ? { regularLimit: options.opportunityRateLimit } : {}), ...(options.opportunitySensitiveRateLimit !== undefined ? { sensitiveLimit: options.opportunitySensitiveRateLimit } : {}) }));
+  app.use("/api/communities", requireFeature("features.communities"), createCommunityRouter());
+  app.use("/api/opportunities", requireFeature("features.opportunities"), createOpportunityRouter(options.opportunityModeratorIds ?? env.OPPORTUNITY_MODERATOR_IDS, { ...(options.opportunityRateLimit !== undefined ? { regularLimit: options.opportunityRateLimit } : {}), ...(options.opportunitySensitiveRateLimit !== undefined ? { sensitiveLimit: options.opportunitySensitiveRateLimit } : {}) }));
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
