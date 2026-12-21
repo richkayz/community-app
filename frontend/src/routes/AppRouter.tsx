@@ -13,6 +13,7 @@ import { ContactVerificationPage, ForgotPasswordPage, MembershipInfoPage, NotFou
 import { LoginPage } from '../pages/public/LoginPage'
 import { CommunityCreatePage, CommunityDetailPage, CommunityDirectoryPage, CommunityDiscoveryPage, CommunityManagePage, MyCommunitiesPage } from '../pages/member/communities/CommunityPages'
 import { MyOpportunityApplicationsPage, OpportunityApplicationPage, OpportunityDetailPage, OpportunityManagementPage, OpportunityPublishPage, OpportunitiesLandingPage, SavedOpportunitiesPage } from '../pages/opportunities/OpportunityPages'
+import { PlatformAdminPage } from '../pages/admin/PlatformAdminPage'
 
 function SessionCheckingPage() {
   return <AuthLayout eyebrow="Secure session" title="Checking your session…" description="We’re restoring your CommunityLink account before showing member pages." showPhoto={false}>
@@ -57,6 +58,7 @@ export function AppRouter() {
   return <BrowserRouter><AuthProvider><Routes>
     <Route path="/" element={<HomePage />} />
     <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
+    <Route path="/admin/*" element={<PlatformAdminPage />} />
     <Route path="/communities" element={<CommunityDiscoveryPage />} />
     <Route path="/communities/:communityId" element={<CommunityDetailPage />} />
     <Route path="/opportunities" element={<OpportunitiesLandingPage />} />

@@ -16,7 +16,7 @@ export const requirePlatformAdmin: RequestHandler = async (_request, response, n
   next();
 };
 
-export const requireSuperAdmin: RequestHandler = (request, response, next) => {
+export const requireSuperAdmin: RequestHandler = (_request, response, next) => {
   if (response.locals.platformRole !== "SUPER_ADMIN") {
     response.status(403).json({ error: { code: "SUPER_ADMIN_REQUIRED", message: "Super Admin access is required." } });
     return;

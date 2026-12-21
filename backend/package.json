@@ -13,8 +13,8 @@
         "prisma:generate": "prisma generate",
         "migrate:status": "prisma migrate status",
         "seed:test": "tsx prisma/seed.ts",
-        "seed:test:remove": "tsx prisma/seed.ts --remove"
-        ,"admin:bootstrap": "tsx prisma/bootstrap-super-admin.ts"
+        "seed:test:remove": "tsx prisma/seed.ts --remove",
+        "admin:bootstrap": "tsx prisma/bootstrap-super-admin.ts"
     },
     "keywords": [],
     "author": "",
